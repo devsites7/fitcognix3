@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Rich } from '../components/Rich'
-import { BookPlus, Check, ClipboardList, MessageSquareWarning, NotebookPen, Pencil, ShieldAlert, Users } from 'lucide-react'
+import { BookPlus, Camera, Check, ClipboardList, MessageSquareWarning, NotebookPen, Pencil, ShieldAlert, Users } from 'lucide-react'
 import { useStore, update } from '../lib/store'
 import { Modal, PageHead, toast } from '../components/ui'
 import { PLAN_BY_ID, TRAINERS, TRAINER_BY_ID } from '../data/seed'
 import { PROGRAMMES, PROG_BY_ID } from '../data/programmes'
 import { FLAG_LABEL, type RedFlag } from '../ai/safety'
+import { FAULT_CUES, FORM_BY_ID } from '../lib/formEngine'
 import type { RosterMember } from '../lib/types'
 import { daysBetween, fmtDate, initials, today, uid } from '../lib/util'
 
@@ -18,6 +19,8 @@ export default function Trainer() {
   const sessions = useStore((s) => s.sessions)
   const chat = useStore((s) => s.chat)
   const profile = useStore((s) => s.profile)
+  const formStored = useStore((s) => s.formSessions)
+  const formLog = useMemo(() => [...(formStored ?? [])].reverse().slice(0, 6), [formStored])
   const [sel, setSel] = useState<RosterMember | null>(null)
   const [review, setReview] = useState<{ id: string; note: string } | null>(null)
   const [noteFor, setNoteFor] = useState({ memberId: 'me', kind: 'PT', notes: '' })
@@ -137,6 +140,17 @@ export default function Trainer() {
               <div className="grow"><div><b>{nameOf(s.memberId)}</b> <span className="tag">{s.kind}</span></div><div className="muted small" style={{ marginTop: 3 }}>{s.notes}</div></div>
             </div>
           )) : <div className="empty">No sessions logged yet.</div>}
+        </div>
+        <div className="card span-12">
+          <div className="card-title mb"><Camera /> Camera form checks</div>
+          {formLog.length ? formLog.map((f) => (
+            <div key={f.id} className="list-item">
+              <div style={{ width: 70 }} className="small faint">{fmtDate(f.date)}</div>
+              <div className="grow"><b>{profile.name}</b> · {FORM_BY_ID[f.exercise]?.label ?? f.exercise}</div>
+              <div className="small" style={{ width: 150 }}>{f.exercise === 'plank' ? `${f.holdS}s good-form hold` : `${f.goodReps}/${f.reps} clean reps${f.avgTempoS ? ` · ${f.avgTempoS}s` : ''}`}</div>
+              <div className="small muted" style={{ flex: 1.4 }}>{f.topFault ? FAULT_CUES[f.topFault] : 'No recurring fault'}</div>
+            </div>
+          )) : <div className="empty">Members' saved form-check sessions show here.</div>}
         </div>
       </div>
 

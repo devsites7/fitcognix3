@@ -148,6 +148,19 @@ export interface State {
   library?: import('../data/library').PlanTemplate[]
   /** Consent to process health data (DPDP). Device sync only runs while this is true. */
   healthConsent?: boolean
+  /** Camera form-check sessions (Phase 4) */
+  formSessions?: FormSessionLog[]
   /** Daily device data (Health Connect / Apple Health / file import) */
   wearables?: import('./wearables').WearableDay[]
+}
+
+export interface FormSessionLog {
+  id: string
+  date: string
+  exercise: import('./formEngine').FormExerciseId
+  reps: number
+  goodReps: number
+  avgTempoS: number | null
+  holdS: number
+  topFault: string | null
 }

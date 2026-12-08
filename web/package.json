@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "test:form": "esbuild scripts/form-engine.test.ts --bundle --platform=node --outfile=node_modules/.cache/form-engine.test.cjs --log-level=error && node node_modules/.cache/form-engine.test.cjs"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",
