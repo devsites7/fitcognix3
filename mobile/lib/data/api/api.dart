@@ -69,6 +69,12 @@ class FitCognixApi {
 
   List<Json> _list(dynamic d) => (d as List).cast<Json>();
 
+  // ---- wearables (Phase 3) -----------------------------------------------
+  Future<Json> consent(String kind, bool granted) => _call(() => dio.post('members/me/consents', data: {'kind': kind, 'granted': granted}));
+  Future<Json> syncWearables(String source, List<Json> days) => _call(() => dio.post('wearables/sync', data: {'source': source, 'days': days}));
+  Future<List<Json>> wearables({int days = 30}) => _call(() => dio.get('wearables', queryParameters: {'days': days}), _list);
+  Future<Json> eraseWearables() => _call(() => dio.delete('wearables'));
+
   // ---- auth --------------------------------------------------------------
   /// Returns the dev code when the server runs with OTP_DEV_ECHO=true.
   Future<String?> requestOtp(String phone) =>
