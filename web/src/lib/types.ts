@@ -146,4 +146,8 @@ export interface State {
   reports?: ProgressReport[]
   /** Trainer-approved plan library (Phase 3). Seeded from data/library.ts when missing. */
   library?: import('../data/library').PlanTemplate[]
+  /** Consent to process health data (DPDP). Device sync only runs while this is true. */
+  healthConsent?: boolean
+  /** Daily device data (Health Connect / Apple Health / file import) */
+  wearables?: import('./wearables').WearableDay[]
 }

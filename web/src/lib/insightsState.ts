@@ -29,6 +29,7 @@ export function insightInput(s: State): InsightInput {
     water: s.water,
     body: s.body,
     checkins: s.readiness ?? [],
+    wearables: s.healthConsent ? s.wearables ?? [] : [],
     muscleOf: MUSCLE_OF,
   }
 }

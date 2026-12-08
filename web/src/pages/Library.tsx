@@ -29,7 +29,8 @@ export function assignTemplate(t: PlanTemplate, memberId: string, byTrainerId: s
 }
 
 export default function Library() {
-  const library = useStore((s) => s.library ?? [])
+  const stored = useStore((s) => s.library)
+  const library = useMemo(() => stored ?? [], [stored])
   const role = useStore((s) => s.role)
   const [kind, setKind] = useState<Kind>('all')
   const [goal, setGoal] = useState<Goal | ''>('')

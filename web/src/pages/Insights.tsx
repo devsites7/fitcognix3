@@ -7,6 +7,7 @@ import { insightsFor } from '../lib/insightsState'
 import { reportPrompt, type Band, type DifficultyAdvice } from '../lib/insights'
 import { ask } from '../ai/coach'
 import { Rich } from '../components/Rich'
+import { Devices } from '../components/Devices'
 import { fmtDate, today, uid } from '../lib/util'
 import type { ReadinessCheckin } from '../lib/types'
 
@@ -140,6 +141,8 @@ export default function Insights() {
             </>
           )}
         </section>
+
+        <Devices summary={b.wearable} />
 
         <section className="card span-12">
           <div className="card-head">

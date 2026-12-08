@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Cpu, Database, RotateCcw, ShieldCheck, UserRound } from 'lucide-react'
 import { resetDemo, update, useStore } from '../lib/store'
 import { LANG_LABEL, useT } from '../lib/i18n'
-import { PageHead, Seg, toast } from '../components/ui'
+import { PageHead, Seg, Switch, toast } from '../components/ui'
 import type { Lang } from '../lib/types'
 
 export default function Settings() {
@@ -38,6 +38,7 @@ export default function Settings() {
         <div className="card span-7">
           <div className="card-title mb"><ShieldCheck /> Privacy</div>
           <p className="muted">In this demo everything — logs, measurements, progress photos — stays in this browser. Nothing is uploaded except the text you send to the AI coach (and a food photo, if you use photo logging) to the provider you enabled.</p>
+          <div className="row between mt"><span>Health-data consent <span className="faint small">· device sync (steps, sleep, resting HR)</span></span><Switch on={!!s.healthConsent} onChange={(v) => { update((x) => { x.healthConsent = v; if (!v) x.wearables = [] }); toast(v ? 'Consent recorded' : 'Consent withdrawn — device data deleted') }} /></div>
           {s.profile.doctorFlag && <div className="note warn mt"><ShieldCheck />Your health questionnaire asked us to check with a doctor first. Your trainer can see this.</div>}
         </div>
         <div className="card span-5">
