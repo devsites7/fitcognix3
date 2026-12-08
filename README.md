@@ -127,9 +127,9 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 1. **Phase 1 — Prototype (now).** Member, trainer and admin web app on demo data; AI gateway with failover; safety layer.
 2. **Phase 2 — Live studio (in progress).** API connected end to end: OTP login, Razorpay live payments and webhooks, QR check-in at the front desk, WhatsApp renewal reminders. Flutter app for Android and iOS — member flows, trainer desk and offline demo done; CI builds the APK.
-3. **Phase 3 — Coaching depth (in progress).** Done: food photo logging with switchable free vision models, progressive-overload targets (web, mobile, API), progress intelligence — readiness and recovery, consistency, training load, auto difficulty adjustment, muscle balance, goal-aware body trend, AI progress reports with trainer review (`/api/insights`), trainer-approved plan library (`/api/library`), wearable sync (`/api/wearables`, Health Connect / Apple Health / file import). Phase 3 complete. Phase 4 complete: camera form check for 9 movements (`/api/form-sessions`) and live video classes (`/api/classes/:id/live`). Next: Phase 5.
-4. **Phase 4 — Computer vision.** On-device form check for more lifts, rep tempo and range-of-motion scoring, coach review of recorded sets.
-5. **Phase 5 — Multi-branch scale.** Franchise onboarding, branch-level P&L, staff payroll and attendance, member transfers between branches, analytics warehouse.
+3. **Phase 3 — Coaching depth (done).** food photo logging with switchable free vision models, progressive-overload targets (web, mobile, API), progress intelligence — readiness and recovery, consistency, training load, auto difficulty adjustment, muscle balance, goal-aware body trend, AI progress reports with trainer review (`/api/insights`), trainer-approved plan library (`/api/library`), wearable sync (`/api/wearables`, Health Connect / Apple Health / file import).
+4. **Phase 4 — Computer vision and live classes (done).** On-device form check for 9 movements with rep tempo, range-of-motion and fault scoring; coaches review saved session summaries on the trainer desk (no video is stored); live video classes for online and hybrid slots (`/api/form-sessions`, `/api/classes/:id/live`).
+5. **Phase 5 — Multi-branch scale (next).** Franchise onboarding, branch-level P&L, staff payroll and attendance, member transfers between branches, analytics warehouse.
 
 ## Licence
 
