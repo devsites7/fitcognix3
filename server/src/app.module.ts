@@ -24,6 +24,7 @@ import { NotificationsModule } from './notifications/notifications.module'
 import { CommunityModule } from './community/community.module'
 import { ReportsModule } from './reports/reports.module'
 import { InsightsModule } from './insights/insights.module'
+import { LibraryModule } from './library/library.module'
 import { razorpayConfigured } from './payments/razorpay'
 
 @ApiTags('health')
@@ -72,6 +73,7 @@ class HealthController {
     AiModule,
     ReportsModule,
     InsightsModule,
+    LibraryModule,
   ],
   controllers: [HealthController],
   providers: [

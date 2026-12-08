@@ -219,6 +219,7 @@ model TrainerProfile {
   classes  ClassSession[]
   sessions TrainerSession[]
   reviews  AiPlan[]
+  templates PlanTemplate[]
 
   @@index([branchId])
 }
@@ -745,4 +746,32 @@ model ReadinessCheckin {
   createdAt DateTime      @default(now())
 
   @@id([memberId, date])
+}
+
+/// Phase 3: trainer-approved plan library. Reusable workout / diet plans a trainer wrote or approved,
+/// tagged by goal, level and diet, assigned to members in one step (creates an APPROVED AiPlan).
+model PlanTemplate {
+  id           String          @id @default(cuid())
+  /// null = shared with every branch (owner / franchise library)
+  branchId     String?
+  kind         String
+  title        String
+  summary      String?
+  goals        Goal[]
+  level        String          @default("beginner")
+  diet         Diet?
+  kcal         Int?
+  daysPerWeek  Int?
+  content      String
+  tags         String[]        @default([])
+  authorId     String?
+  author       TrainerProfile? @relation(fields: [authorId], references: [id])
+  /// The AiPlan this template was approved from, when it started as an AI draft
+  sourcePlanId String?
+  uses         Int             @default(0)
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([branchId, kind, active])
 }

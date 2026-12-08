@@ -85,6 +85,7 @@ async function staff() {
     { phone: '+919845000020', name: 'Front Desk Vidyanagar', role: 'FRONT_DESK' as const, branchId: hbl },
   ]
   for (const u of users) await prisma.user.upsert({ where: { phone: u.phone }, create: u, update: { role: u.role, branchId: u.branchId } })
+  const trainerIdOf = async (webId: string) => (await prisma.trainerProfile.findFirst({ where: { user: { phone: TRAINER_PHONES[webId] } } }))?.id ?? null
   const byWebBranch: Record<string, string> = {}
   for (const b of BRANCHES) byWebBranch[b.id] = await branchId(b.code)
   for (const t of data<WebTrainer[]>('trainers.json')) {
@@ -93,6 +94,16 @@ async function staff() {
     const row = { branchId: byWebBranch[t.branchId], speciality: t.speciality, years: t.years, rating: t.rating }
     if (existing) await prisma.trainerProfile.update({ where: { id: existing.id }, data: row })
     else await prisma.trainerProfile.create({ data: { id: t.id, userId: user.id, ...row } })
+  }
+  // trainer-approved plan library (shared with every branch)
+  const DIET: Record<string, 'VEGAN' | 'VEG' | 'EGG' | 'NONVEG'> = { vegan: 'VEGAN', veg: 'VEG', egg: 'EGG', nonveg: 'NONVEG' }
+  type WebTemplate = { id: string; kind: string; title: string; summary: string; goals: string[]; level: string; diet?: string; kcal?: number; daysPerWeek?: number; content: string; tags: string[]; authorId: string; uses: number }
+  for (const t of data<WebTemplate[]>('library.json')) {
+    const row = {
+      kind: t.kind, title: t.title, summary: t.summary, goals: t.goals.map((g) => g.toUpperCase()) as never, level: t.level, diet: t.diet ? DIET[t.diet] : null,
+      kcal: t.kcal ?? null, daysPerWeek: t.daysPerWeek ?? null, content: t.content, tags: t.tags, branchId: null, authorId: await trainerIdOf(t.authorId),
+    }
+    await prisma.planTemplate.upsert({ where: { id: t.id }, create: { id: t.id, ...row, uses: t.uses }, update: row })
   }
   // weekly timetable → templates (all at Vidyanagar, as in the prototype; Gokul Road gets the Zumba/HIIT trainers' slots too)
   const trainerId = async (webId: string) => (await prisma.trainerProfile.findFirstOrThrow({ where: { user: { phone: TRAINER_PHONES[webId] } } })).id
