@@ -315,6 +315,8 @@ model ClassSession {
   capacity   Int
   cancelled  Boolean        @default(false)
   templateId String?
+  /// studio | online | hybrid (Phase 4 live video classes)
+  mode       String         @default("studio")
 
   bookings Booking[]
 
@@ -631,6 +633,8 @@ model ClassTemplate {
   minutes   Int
   capacity  Int
   active    Boolean @default(true)
+  /// studio | online | hybrid
+  mode      String  @default("studio")
 
   @@index([branchId, weekday])
 }

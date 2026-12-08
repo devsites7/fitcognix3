@@ -1389,6 +1389,34 @@
         ]
       }
     },
+    "/api/classes/{id}/live": {
+      "get": {
+        "operationId": "Classes_live",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      }
+    },
     "/api/classes/{id}/roster": {
       "get": {
         "operationId": "Classes_roster",
@@ -4943,6 +4971,14 @@
           },
           "branchId": {
             "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "studio",
+              "online",
+              "hybrid"
+            ]
           }
         },
         "required": [
