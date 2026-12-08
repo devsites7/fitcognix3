@@ -209,6 +209,8 @@ export class MembersService {
     const row = await this.prisma.consentRecord.create({
       data: { userId: u.sub, kind: dto.kind, granted: dto.granted, guardianName: dto.guardian?.name, guardianPhone: dto.guardian?.phone, relation: dto.guardian?.relation, ip, userAgent: ua?.slice(0, 200) },
     })
+    // Withdrawing health-data consent erases synced device data (DPDP: stop processing, delete on withdrawal).
+    if (dto.kind === 'HEALTH_DATA' && !dto.granted && u.memberId) await this.prisma.wearableDaily.deleteMany({ where: { memberId: u.memberId } })
     if (dto.kind === 'GUARDIAN' && u.memberId) await this.prisma.memberProfile.update({ where: { id: u.memberId }, data: { guardianConsent: dto.granted } })
     await this.audit.record(u, 'consent.' + dto.kind.toLowerCase(), 'ConsentRecord', row.id, { granted: dto.granted }, ip)
     return row

@@ -32,7 +32,7 @@ export class InsightsService {
   async input(memberId: string): Promise<{ inp: InsightInput; level: string; name: string; programme: { days: unknown } | null }> {
     const today = istToday()
     const from = dateOnly(shift(today, -60))
-    const [m, workouts, meals, water, body, checkins, exercises] = await Promise.all([
+    const [m, workouts, meals, water, body, checkins, exercises, wearables] = await Promise.all([
       this.prisma.memberProfile.findUniqueOrThrow({ where: { id: memberId }, include: { programme: true, user: { select: { name: true } } } }),
       this.prisma.workoutLog.findMany({ where: { memberId, date: { gte: from } }, orderBy: { date: 'asc' } }),
       this.prisma.mealLog.findMany({ where: { memberId, date: { gte: from } } }),
@@ -40,6 +40,7 @@ export class InsightsService {
       this.prisma.bodyMetric.findMany({ where: { memberId, date: { gte: from } }, orderBy: { date: 'asc' } }),
       this.prisma.readinessCheckin.findMany({ where: { memberId, date: { gte: from } }, orderBy: { date: 'asc' } }),
       this.prisma.exercise.findMany({ select: { id: true, muscle: true } }),
+      this.prisma.wearableDaily.findMany({ where: { memberId, date: { gte: dateOnly(shift(today, -28)) } }, orderBy: { date: 'asc' } }),
     ])
     const foodIds = [...new Set(meals.map((x) => x.foodId).filter((x): x is string => !!x))]
     const foods = Object.fromEntries((await this.prisma.food.findMany({ where: { id: { in: foodIds } } })).map((f) => [f.id, f]))
@@ -64,6 +65,7 @@ export class InsightsService {
       water: Object.fromEntries(water.map((w) => [ds(w.date), w.glasses])),
       body: body.map((b) => ({ date: ds(b.date), weightKg: b.weightKg, waistCm: b.waistCm ?? undefined })),
       checkins: checkins.map((c) => ({ date: ds(c.date), sleepH: c.sleepH, soreness: c.soreness, energy: c.energy, stress: c.stress })),
+      wearables: wearables.map((w) => ({ date: ds(w.date), steps: w.steps ?? undefined, sleepH: w.sleepMinutes != null ? Math.round(w.sleepMinutes / 6) / 10 : undefined, restingHr: w.restingHr ?? undefined, activeKcal: w.activeKcal ?? undefined, source: w.source })),
       muscleOf: Object.fromEntries(exercises.map((e) => [e.id, e.muscle])),
     }
     return { inp, level: m.level, name: m.user?.name ?? 'Member', programme: m.programme }

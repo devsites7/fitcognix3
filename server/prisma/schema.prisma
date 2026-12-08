@@ -200,6 +200,7 @@ model MemberProfile {
   health      HealthQuestionnaire[]
   badges      MemberBadge[]
   checkins    ReadinessCheckin[]
+  wearables   WearableDaily[]
 
   @@index([branchId])
   @@index([trainerId])
@@ -774,4 +775,24 @@ model PlanTemplate {
   updatedAt    DateTime        @updatedAt
 
   @@index([branchId, kind, active])
+}
+
+/// Phase 3: wearable sync. One row per member, day and source (Health Connect, Apple Health, file import).
+/// Written only while the member's latest HEALTH_DATA consent is granted; DELETE /api/wearables erases it.
+model WearableDaily {
+  id           String        @id @default(cuid())
+  memberId     String
+  member       MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  date         DateTime      @db.Date
+  /// health_connect | apple_health | file | manual
+  source       String
+  steps        Int?
+  /// sleep for the night that ended on `date`
+  sleepMinutes Int?
+  restingHr    Int?
+  activeKcal   Int?
+  syncedAt     DateTime      @default(now()) @updatedAt
+
+  @@unique([memberId, date, source])
+  @@index([memberId, date])
 }

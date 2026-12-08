@@ -10,6 +10,8 @@ export interface IWorkout { date: string; minutes: number; entries: { ex: string
 export interface IDayNutrition { date: string; kcal: number; protein: number }
 export interface IBody { date: string; weightKg: number; waistCm?: number }
 export interface ICheckin { date: string; sleepH: number; soreness: number; energy: number; stress: number }
+/** One day from a wearable / phone (Health Connect, Apple Health or a file import). Sleep is the night ending on `date`. */
+export interface IWearable { date: string; steps?: number; sleepH?: number; restingHr?: number; activeKcal?: number; source?: string }
 
 export interface InsightInput {
   today: string
@@ -23,6 +25,8 @@ export interface InsightInput {
   water: Record<string, number>
   body: IBody[]
   checkins: ICheckin[]
+  /** Device data, only when the member consented to health-data processing */
+  wearables?: IWearable[]
   /** exercise id → muscle group, for the weekly set balance */
   muscleOf: Record<string, string>
 }
@@ -150,6 +154,16 @@ export function readiness(inp: InsightInput, load = trainingLoad(inp)): Readines
   const factors: Factor[] = []
   let score = 75
   const c = inp.checkins.find((x) => x.date === inp.today) ?? inp.checkins.find((x) => x.date === shift(inp.today, -1))
+  const w = wearableSummary(inp)
+  if (!c && w?.sleepLastNight != null) {
+    const sl = w.sleepLastNight
+    factors.push({ label: 'Sleep (device)', impact: sl >= 7.5 ? 10 : sl >= 6.5 ? 3 : sl >= 5.5 ? -8 : -18, detail: `${sl} h` })
+  }
+  if (w?.rhrDelta != null) {
+    const d = w.rhrDelta
+    const imp = d >= 7 ? -10 : d >= 4 ? -5 : d <= -2 ? 3 : 0
+    if (imp) factors.push({ label: 'Resting heart rate', impact: imp, detail: `${d > 0 ? '+' : ''}${d} bpm vs your normal` })
+  }
   if (c) {
     const sleep = c.sleepH >= 7.5 ? 10 : c.sleepH >= 6.5 ? 3 : c.sleepH >= 5.5 ? -8 : -18
     factors.push({ label: 'Sleep', impact: sleep, detail: `${c.sleepH} h` })
@@ -178,14 +192,68 @@ export function readiness(inp: InsightInput, load = trainingLoad(inp)): Readines
   const tips: string[] = []
   if (action === 'lighter') tips.push('Keep the session, cut one set per exercise and stop 2–3 reps short of failure.')
   if (action === 'recover') tips.push('Swap the session for a 30–40 minute walk, mobility or a yoga class.')
+  if (w?.rhrDelta != null && w.rhrDelta >= 7) tips.push(`Resting heart rate is ${w.rhrDelta} bpm above your normal. It often rises after hard training, short sleep or stress — skip max-effort sets today, and if you feel unwell, rest and check with a doctor.`)
+  if (!c && w?.sleepLastNight != null && w.sleepLastNight < 6.5) tips.push('Your device logged under 6.5 hours of sleep — aim for 7–8 tonight.')
   if (c && c.sleepH < 6.5) tips.push('Aim for 7–8 hours tonight — lights out 30 minutes earlier, no screens in bed.')
   if (c && c.soreness >= 4) tips.push('Very sore: light movement and stretching beats complete rest. See your trainer if one spot hurts sharply or for days.')
   if (load.status === 'spike') tips.push('This week’s volume jumped well past your recent average — that is when niggles start. Ease back for a few days.')
   if (load.consecutiveDays >= 4) tips.push(`You have trained ${load.consecutiveDays} days in a row. Take a rest day in the next 48 hours.`)
   if (yday && yday.protein < inp.targetProtein * 0.7) tips.push('Protein was low yesterday — add curd, eggs, paneer, dal or chicken to each meal today.')
-  if (!c) tips.push('Do the 10-second check-in for a sharper readiness score.')
+  if (!c) tips.push(w ? 'Device data is in — add the 10-second check-in (soreness, energy, stress) for the full picture.' : 'Do the 10-second check-in for a sharper readiness score.')
   if (!tips.length) tips.push('Warm up well and chase today’s overload targets.')
   return { score, band, factors, checkedIn: !!c, action, headline, tips }
+}
+
+// ---------- wearables ----------
+export interface WearableSummary {
+  days: number
+  lastSync: string
+  sources: string[]
+  avgSteps7: number | null
+  avgSleep7: number | null
+  sleepLastNight: number | null
+  rhrToday: number | null
+  rhrBaseline: number | null
+  /** today's resting HR minus the 28-day baseline (needs 7+ earlier readings) */
+  rhrDelta: number | null
+  activeKcal7: number | null
+}
+
+/** Rolls device days (several sources may report the same day) into the numbers readiness and the UI use. */
+export function wearableSummary(inp: InsightInput): WearableSummary | null {
+  const raw = (inp.wearables ?? []).filter((x) => x.date <= inp.today && x.date >= shift(inp.today, -28))
+  if (!raw.length) return null
+  // merge per day: max steps / kcal (sources overlap), first non-null sleep and resting HR
+  const byDay: Record<string, IWearable> = {}
+  for (const x of raw) {
+    const d = (byDay[x.date] ??= { date: x.date })
+    if (x.steps != null) d.steps = Math.max(d.steps ?? 0, x.steps)
+    if (x.activeKcal != null) d.activeKcal = Math.max(d.activeKcal ?? 0, x.activeKcal)
+    if (x.sleepH != null && d.sleepH == null) d.sleepH = x.sleepH
+    if (x.restingHr != null && d.restingHr == null) d.restingHr = x.restingHr
+  }
+  const days = Object.values(byDay).sort((a, b) => (a.date < b.date ? -1 : 1))
+  const last7 = days.filter((d) => d.date > shift(inp.today, -7))
+  const nums = (a: (number | undefined)[]) => a.filter((n): n is number => n != null)
+  const st = nums(last7.map((d) => d.steps))
+  const sl = nums(last7.map((d) => d.sleepH))
+  const kc = nums(last7.map((d) => d.activeKcal))
+  const todayRow = byDay[inp.today]
+  const rhrToday = todayRow?.restingHr ?? byDay[shift(inp.today, -1)]?.restingHr ?? null
+  const base = nums(days.filter((d) => d.date < inp.today && d.date >= shift(inp.today, -28)).map((d) => d.restingHr))
+  const rhrBaseline = base.length >= 7 ? Math.round(avg(base)) : null
+  return {
+    days: days.length,
+    lastSync: days[days.length - 1].date,
+    sources: [...new Set(raw.map((x) => x.source ?? 'device'))],
+    avgSteps7: st.length ? Math.round(avg(st)) : null,
+    avgSleep7: sl.length ? r1(avg(sl)) : null,
+    sleepLastNight: todayRow?.sleepH ?? null,
+    rhrToday,
+    rhrBaseline,
+    rhrDelta: rhrToday != null && rhrBaseline != null ? rhrToday - rhrBaseline : null,
+    activeKcal7: kc.length ? Math.round(avg(kc)) : null,
+  }
 }
 
 // ---------- automatic difficulty adjustment ----------
@@ -273,6 +341,7 @@ export interface InsightBundle {
   difficulty: DifficultyAdvice
   muscles: MuscleRow[]
   trend: Trend
+  wearable: WearableSummary | null
   highlights: string[]
 }
 
@@ -284,6 +353,7 @@ export function buildInsights(inp: InsightInput, level?: 'beginner' | 'intermedi
   const diff = difficultyAdvice(inp, c, load, level)
   const muscles = muscleBalance(inp)
   const trend = bodyTrend(inp)
+  const wearable = wearableSummary(inp)
   const cur = series[series.length - 1]
   const prev = series[series.length - 2]
   const highlights: string[] = []
@@ -293,7 +363,8 @@ export function buildInsights(inp: InsightInput, level?: 'beginner' | 'intermedi
   if (trend.waistChangeCm != null && trend.waistChangeCm < 0) highlights.push(`Waist down ${Math.abs(trend.waistChangeCm)} cm in 6 weeks`)
   const low = muscles.filter((m) => m.status === 'low' && m.sets > 0).map((m) => m.muscle)
   if (low.length) highlights.push(`Light on ${low.join(', ').toLowerCase()} this week`)
-  return { series, consistency: c, load, readiness: rd, difficulty: diff, muscles, trend, highlights }
+  if (wearable?.avgSteps7 != null && wearable.avgSteps7 >= 8000) highlights.push(`${wearable.avgSteps7.toLocaleString('en-IN')} steps a day this week`)
+  return { series, consistency: c, load, readiness: rd, difficulty: diff, muscles, trend, wearable, highlights }
 }
 
 /** Prompt for the AI-written progress report. The model only narrates — every number comes from here. */
@@ -310,6 +381,7 @@ export function reportPrompt(name: string, goal: string, b: InsightBundle, targe
     `Training load: ${b.load.status}${b.load.acwr != null ? ` (${b.load.acwr}× 4-week average)` : ''}. Readiness today ${b.readiness.score}/100.`,
     `Coach recommendation: ${b.difficulty.title} — ${b.difficulty.reason}`,
     `Muscle sets this week: ${b.muscles.map((m) => `${m.muscle} ${m.sets}`).join(', ')}.`,
+    ...(b.wearable ? [`Device data (7-day averages): ${b.wearable.avgSteps7 ?? '—'} steps/day, ${b.wearable.avgSleep7 ?? '—'} h sleep${b.wearable.rhrDelta != null ? `, resting heart rate ${b.wearable.rhrDelta > 0 ? '+' : ''}${b.wearable.rhrDelta} bpm vs normal` : ''}.`] : []),
     'Structure: a 2-sentence summary, "Wins" (3 bullets), "Focus next" (3 bullets, specific and doable), one closing line. Under 220 words. Plain text, no tables. No medical claims.',
   ]
   return lines.join('\n')

@@ -4094,6 +4094,89 @@
           "library"
         ]
       }
+    },
+    "/api/wearables/sync": {
+      "post": {
+        "operationId": "Wearables_sync",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "wearables"
+        ]
+      }
+    },
+    "/api/wearables": {
+      "get": {
+        "operationId": "Wearables_list",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "wearables"
+        ]
+      },
+      "delete": {
+        "operationId": "Wearables_erase",
+        "parameters": [
+          {
+            "name": "source",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "wearables"
+        ]
+      }
     }
   },
   "info": {
@@ -5719,6 +5802,64 @@
         },
         "required": [
           "memberId"
+        ]
+      },
+      "WearableDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "sleepMinutes": {
+            "type": "number",
+            "description": "sleep for the night that ended on `date`",
+            "minimum": 0,
+            "maximum": 1080
+          },
+          "restingHr": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 220
+          },
+          "activeKcal": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "SyncDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "health_connect",
+              "apple_health",
+              "file",
+              "manual"
+            ]
+          },
+          "days": {
+            "minItems": 1,
+            "maxItems": 90,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WearableDayDto"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "days"
         ]
       }
     }
