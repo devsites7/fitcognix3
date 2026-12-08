@@ -179,7 +179,6 @@ function makePayments(now: Date): Payment[] {
 
 export function createSeed(): State {
   const now = new Date()
-  const t = iso(now)
   return {
     version: 4,
     role: 'member',
@@ -195,7 +194,9 @@ export function createSeed(): State {
     },
     workouts: makeWorkouts(now),
     meals: makeMeals(now),
-    water: { [t]: 5, [iso(addDays(now, -1))]: 9, [iso(addDays(now, -2))]: 10 },
+    water: Object.fromEntries(Array.from({ length: 35 }, (_, n) => [iso(addDays(now, -n)), n === 0 ? 5 : [9, 10, 8, 10, 7, 9, 10][n % 7]])),
+    readiness: Array.from({ length: 6 }, (_, n) => ({ date: iso(addDays(now, -n - 1)), sleepH: [7, 6.5, 7.5, 8, 6, 7][n], soreness: [3, 2, 2, 3, 4, 2][n], energy: [4, 3, 4, 4, 3, 4][n], stress: [2, 3, 2, 2, 3, 2][n] })),
+    reports: [],
     body: makeBody(now),
     classes: makeClasses().map((c) => (c.id === 'c7' || c.id === 'c13' ? { ...c, booked: [...c.booked, 'me'] } : c)),
     membership: { planId: 'm3', start: iso(addDays(now, -74)), end: iso(addDays(now, 16)), status: 'active', ptLeft: 5 },

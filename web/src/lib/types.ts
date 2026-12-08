@@ -115,6 +115,9 @@ export interface ChatMsg { role: 'user' | 'assistant'; text: string; ts: string;
 export interface SessionNote { id: string; trainerId: string; memberId: string; date: string; kind: string; notes: string }
 export interface Challenge { id: string; days: number; title: string; metric: string; joinedOn?: string; doneDays: number; lastCheck?: string }
 
+export interface ReadinessCheckin { date: string; sleepH: number; soreness: number; energy: number; stress: number }
+export interface ProgressReport { id: string; date: string; provider: string; text: string; score: number; shared?: boolean }
+
 export interface State {
   version: number
   role: Role
@@ -135,4 +138,8 @@ export interface State {
   challenges: Challenge[]
   checkins: string[]
   branchId: string
+  /** Daily readiness check-ins (Phase 3). Optional so v4 saves keep working. */
+  readiness?: ReadinessCheckin[]
+  /** AI-written progress reports (Phase 3). */
+  reports?: ProgressReport[]
 }

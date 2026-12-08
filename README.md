@@ -2,7 +2,7 @@
 
 Training, nutrition and coaching for FitCognix studios in Hubballi–Dharwad. One app for members, trainers and the front office — in English, हिन्दी and ಕನ್ನಡ.
 
-**Live demo:** https://devcog25777.github.io/fitcognix/
+**Live demo:** https://devsites7.github.io/fitcognix3/
 
 The demo runs entirely in your browser with a seeded member (Rahul, ten weeks into a fat-loss block at the Vidyanagar branch). Switch between **Member**, **Trainer** and **Admin** in the top bar. Nothing you enter leaves the device except messages to the AI coach.
 
@@ -19,6 +19,8 @@ The demo runs entirely in your browser with a seeded member (Rahul, ten weeks in
 - Challenges, leaderboard and badges
 - AI coach with voice, workout and diet plan drafts, and a weekly review of your own logs
 - Camera form check (preview): squat and push-up rep counting on the device
+- **Insights (progress intelligence):** readiness score from a 10-second daily check-in, 4-week consistency score, training load vs your 4-week average, automatic difficulty advice (push on, hold, deload, level up), weekly sets per muscle, weight trend judged against your goal, and an AI-written progress report (PDF) that only narrates computed numbers and waits for trainer sign-off
+- Progressive-overload targets in the set logger: add weight when every set hits the top of the range, deload after two missed sessions
 
 **For trainers** — assigned members, assign programmes and targets, approve or send back AI-written plans, see safety-flagged questions, log sessions.
 
@@ -28,6 +30,8 @@ The demo runs entirely in your browser with a seeded member (Rahul, ten weeks in
 | --- | --- |
 | ![Nutrition](assets/screenshots/nutrition.png) | ![Progress](assets/screenshots/progress.png) |
 | ![Admin](assets/screenshots/admin.png) | ![Coach in Kannada](assets/screenshots/coach-kannada.png) |
+
+![Insights](assets/screenshots/insights.png)
 
 ![Mobile](assets/screenshots/mobile.png)
 
@@ -85,7 +89,7 @@ The server URL can also be set at runtime from the login screen (**Connect a ser
 
 ### Deploying the web app
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which builds `web/` (base `/fitcognix/`) and publishes `web/dist` to the `gh-pages` branch with a `404.html` SPA fallback and `.nojekyll`. Pages serves that branch (Settings → Pages → Source: Deploy from a branch → `gh-pages` / root). A pre-built copy is also committed in `docs/`, so Pages can serve from **main / docs** instead. Refresh it with:
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds `web/` (base `/fitcognix3/`) and publishes `web/dist` to the `gh-pages` branch with a `404.html` SPA fallback and `.nojekyll`. Pages serves that branch (Settings → Pages → Source: Deploy from a branch → `gh-pages` / root). A pre-built copy is also committed in `docs/`, so Pages can serve from **main / docs** instead. Refresh it with:
 
 ```bash
 cd web && npm run build && rm -rf ../docs/assets && cp -r dist/* ../docs/
@@ -107,7 +111,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 1. **Phase 1 — Prototype (now).** Member, trainer and admin web app on demo data; AI gateway with failover; safety layer.
 2. **Phase 2 — Live studio (in progress).** API connected end to end: OTP login, Razorpay live payments and webhooks, QR check-in at the front desk, WhatsApp renewal reminders. Flutter app for Android and iOS — member flows, trainer desk and offline demo done; CI builds the APK.
-3. **Phase 3 — Coaching depth.** Trainer-approved plan library, progressive overload suggestions, food photo logging in production, wearable sync (Google Fit, Apple Health).
+3. **Phase 3 — Coaching depth (in progress).** Done: food photo logging with switchable free vision models, progressive-overload targets (web, mobile, API), progress intelligence — readiness and recovery, consistency, training load, auto difficulty adjustment, muscle balance, goal-aware body trend, AI progress reports with trainer review (`/api/insights`). Next: trainer-approved plan library, wearable sync (Health Connect, Apple Health).
 4. **Phase 4 — Computer vision.** On-device form check for more lifts, rep tempo and range-of-motion scoring, coach review of recorded sets.
 5. **Phase 5 — Multi-branch scale.** Franchise onboarding, branch-level P&L, staff payroll and attendance, member transfers between branches, analytics warehouse.
 

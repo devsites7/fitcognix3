@@ -11,7 +11,7 @@ fitcognix/
 
 ## Web app
 
-**Routing.** `HashRouter`, so deep links work on GitHub Pages without server rewrites. Vite `base` is `/fitcognix/`.
+**Routing.** `HashRouter`, so deep links work on GitHub Pages without server rewrites. Vite `base` is `/fitcognix3/`.
 
 **State.** One store (`src/lib/store.ts`) built on `useSyncExternalStore`, persisted to `localStorage` under `fitcognix:state`. Seed data (`src/data/seed.ts`) is generated relative to today, so the demo always has a fresh-looking last ten weeks. Progress photos are kept under a separate key, compressed to ~720 px JPEG, and never leave the device.
 
@@ -31,6 +31,7 @@ fitcognix/
 | Community | 7/30/90-day challenges, branch leaderboard, badges, streak. |
 | Coach | Chat with voice in/out (Web Speech API, en-IN / hi-IN / kn-IN), plan generator, weekly analysis from logged data. |
 | Form check | MediaPipe Pose Landmarker (lite) loaded from CDN; squat and push-up rep counting from joint angles with cues. Runs fully on device. |
+| Insights | Progress intelligence from `src/lib/insights.ts` (pure, mirrored on the server): 8-week series, consistency score (training 50 % · nutrition 30 % · hydration 20 %), acute:chronic training load, readiness from a daily check-in (sleep, soreness, energy, stress) plus load, protein and water, recovery tips, automatic difficulty advice, weekly sets per muscle, least-squares weight trend judged per goal. The AI progress report is written from these numbers only and stays pending trainer review; PDF via print. |
 | Trainer desk | Members, assign programme and targets, AI plans awaiting review, safety-flagged questions, session log. |
 | Admin | KPIs, revenue vs expenses (monthly / yearly), check-ins, peak hours, class occupancy, trainer performance, retention, inactive and expiring members, dues, CSV / Excel export, branch selector. |
 | AI providers | See [AI-PROVIDERS.md](AI-PROVIDERS.md). |
@@ -52,7 +53,7 @@ The server mirrors it in `server/src/ai/` with keys from env and cool-downs in R
 
 ## Server
 
-NestJS modules: `auth` (phone OTP → JWT; roles member / trainer / admin / owner), `branches`, `members`, `trainers`, `classes` (serializable transactions for booking and waitlist promotion), `payments` (Razorpay order creation, checkout and webhook HMAC verification, GST split, invoice numbering per branch and financial year, freeze), `attendance` (QR check-in with duplicate guard), `workouts`, `nutrition`, `progress` (Navy body fat on save), `ai`.
+NestJS modules: `auth` (phone OTP → JWT; roles member / trainer / admin / owner), `branches`, `members`, `trainers`, `classes` (serializable transactions for booking and waitlist promotion), `payments` (Razorpay order creation, checkout and webhook HMAC verification, GST split, invoice numbering per branch and financial year, freeze), `attendance` (QR check-in with duplicate guard), `workouts`, `nutrition`, `progress` (Navy body fat on save), `ai`, `insights` (progress intelligence bundle, overload targets per programme day, daily readiness check-ins, AI progress reports saved as `AiPlan` kind `report`).
 
 A global JWT guard protects everything except routes marked `@Public()`; a roles guard ranks member < trainer < admin < owner. Admin and owner queries can span branches; everyone else is pinned to their `branchId`.
 

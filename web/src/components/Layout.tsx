@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  CalendarDays, ClipboardList, Cpu, CreditCard, Dumbbell, Gauge, LayoutDashboard, Menu, MessageSquareText, Moon, ScanLine, Settings, Sun, TrendingUp, Trophy, UtensilsCrossed,
+  BrainCircuit, CalendarDays, ClipboardList, Cpu, CreditCard, Dumbbell, Gauge, LayoutDashboard, Menu, MessageSquareText, Moon, ScanLine, Settings, Sun, TrendingUp, Trophy, UtensilsCrossed,
 } from 'lucide-react'
 import { useStore, update } from '../lib/store'
 import { useT, LANG_LABEL, type TKey } from '../lib/i18n'
@@ -15,6 +15,7 @@ const MEMBER: NavItem[] = [
   { to: '/train', key: 'nav.train', icon: Dumbbell },
   { to: '/nutrition', key: 'nav.nutrition', icon: UtensilsCrossed },
   { to: '/progress', key: 'nav.progress', icon: TrendingUp },
+  { to: '/insights', key: 'nav.insights', icon: BrainCircuit },
   { to: '/classes', key: 'nav.classes', icon: CalendarDays },
   { to: '/coach', key: 'nav.coach', icon: MessageSquareText },
   { to: '/membership', key: 'nav.membership', icon: CreditCard },

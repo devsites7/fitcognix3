@@ -8,6 +8,7 @@ import Onboarding from './pages/Onboarding'
 import Workouts from './pages/Workouts'
 import Nutrition from './pages/Nutrition'
 import Progress from './pages/Progress'
+import Insights from './pages/Insights'
 import Classes from './pages/Classes'
 import Membership from './pages/Membership'
 import Community from './pages/Community'
@@ -43,6 +44,7 @@ export default function App() {
                   <Route path="/train/*" element={<Workouts />} />
                   <Route path="/nutrition" element={<Nutrition />} />
                   <Route path="/progress" element={<Progress />} />
+                  <Route path="/insights" element={<Insights />} />
                   <Route path="/classes" element={<Classes />} />
                   <Route path="/membership" element={<Membership />} />
                   <Route path="/community" element={<Community />} />
