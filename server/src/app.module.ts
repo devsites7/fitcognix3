@@ -23,6 +23,7 @@ import { AiModule } from './ai/ai.module'
 import { NotificationsModule } from './notifications/notifications.module'
 import { CommunityModule } from './community/community.module'
 import { ReportsModule } from './reports/reports.module'
+import { InsightsModule } from './insights/insights.module'
 import { razorpayConfigured } from './payments/razorpay'
 
 @ApiTags('health')
@@ -70,6 +71,7 @@ class HealthController {
     ProgressModule,
     AiModule,
     ReportsModule,
+    InsightsModule,
   ],
   controllers: [HealthController],
   providers: [

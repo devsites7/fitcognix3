@@ -3699,6 +3699,148 @@
           "reports"
         ]
       }
+    },
+    "/api/insights": {
+      "get": {
+        "operationId": "Insights_get",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/insights/overload": {
+      "get": {
+        "operationId": "Insights_overload",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/insights/checkin": {
+      "post": {
+        "operationId": "Insights_checkin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/insights/checkins": {
+      "get": {
+        "operationId": "Insights_checkins",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/api/insights/report": {
+      "post": {
+        "operationId": "Insights_report",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "insights"
+        ]
+      }
     }
   },
   "info": {
@@ -4698,18 +4840,40 @@
       "CheckinDto": {
         "type": "object",
         "properties": {
-          "qr": {
-            "type": "string",
-            "description": "Member card QR: FCX:<memberCode>:<validTill YYYY-MM-DD>",
-            "pattern": "/^FCX:[A-Z0-9-]+:\\d{4}-\\d{2}-\\d{2}$/"
+          "date": {
+            "type": "string"
           },
-          "branchId": {
+          "sleepH": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "soreness": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "energy": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "stress": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "note": {
             "type": "string",
-            "description": "Branch where the scan happens (defaults to the staff member's branch)."
+            "minLength": 0,
+            "maxLength": 280
           }
         },
         "required": [
-          "qr"
+          "sleepH",
+          "soreness",
+          "energy",
+          "stress"
         ]
       },
       "SelfCheckinDto": {
@@ -5156,6 +5320,19 @@
           "category",
           "amountPaise"
         ]
+      },
+      "ReportDto": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "kn"
+            ]
+          }
+        }
       }
     }
   }

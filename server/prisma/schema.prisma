@@ -199,6 +199,7 @@ model MemberProfile {
   mealPlans   MealPlan[]
   health      HealthQuestionnaire[]
   badges      MemberBadge[]
+  checkins    ReadinessCheckin[]
 
   @@index([branchId])
   @@index([trainerId])
@@ -729,4 +730,19 @@ model AppSetting {
   value     Json
   updatedAt DateTime @updatedAt
   updatedBy String?
+}
+
+/// Phase 3: daily readiness check-in (sleep, soreness, energy, stress) feeding the recovery score.
+model ReadinessCheckin {
+  memberId  String
+  member    MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  date      DateTime      @db.Date
+  sleepH    Float
+  soreness  Int
+  energy    Int
+  stress    Int
+  note      String?
+  createdAt DateTime      @default(now())
+
+  @@id([memberId, date])
 }
