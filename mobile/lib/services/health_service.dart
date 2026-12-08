@@ -76,7 +76,7 @@ class HealthService {
         final d0 = start.add(Duration(days: i));
         final d1 = i == days - 1 ? now : d0.add(const Duration(days: 1));
         final steps = await _health.getTotalStepsInInterval(d0, d1);
-        if (steps != null && steps > 0) at(d0).steps = steps;
+        if (steps > 0) at(d0).steps = steps;
       }
 
       final points = _health.removeDuplicates(await _health.getHealthDataFromTypes(
