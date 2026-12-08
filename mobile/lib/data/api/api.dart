@@ -171,6 +171,10 @@ class FitCognixApi {
   Future<Json> book(String sessionId) => _call(() => dio.post('classes/$sessionId/book'));
   Future<Json> cancelBooking(String sessionId) => _call(() => dio.delete('classes/$sessionId/book'));
 
+  /// Live video link for a booked online/hybrid class: `url`, `room`, `domain`, `role`, `opensAt`, `closesAt`.
+  /// 403 when not booked, 400 outside the window (opens 15 min before start).
+  Future<Json> liveClass(String sessionId) => _call(() => dio.get('classes/$sessionId/live'));
+
   // ---- payments ----------------------------------------------------------
   /// `{orderId, amount (paise), currency, keyId, stub}`.
   Future<Json> createOrder(String planId) => _call(() => dio.post('payments/order', data: {'planId': planId}));

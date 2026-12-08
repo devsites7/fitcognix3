@@ -11,6 +11,7 @@ import '../data/local_store.dart';
 import '../data/models.dart';
 import '../data/seed.dart';
 import '../domain/food_photo.dart';
+import '../domain/live.dart' as live;
 import '../services/health_service.dart';
 import '../services/push.dart';
 import 'providers.dart';
@@ -267,6 +268,14 @@ class AppController extends Notifier<AppState?> {
       await _api.syncWearables(HealthService.source, list.map((d) => d.toJson()).toList());
     }
     return list.length;
+  }
+
+  /// Join link for a booked online/hybrid class. From the API when signed in (it also marks
+  /// attendance); in the offline demo a Jitsi demo room.
+  Future<String> liveClassUrl(ClassSession c) async {
+    if (isLive) return '${(await _api.liveClass(c.id))['url']}';
+    final s = state!;
+    return live.joinUrl(live.liveDomain, 'FitCognix-Demo-${c.id}', displayName: s.profile.name, host: false, subject: c.title);
   }
 
   /// Saves a camera form-check summary (counts and the main fault only) to the API when signed in.
@@ -556,6 +565,7 @@ class AppController extends Notifier<AppState?> {
       waitlist: [if (my == 'WAITLISTED') 'me'],
       room: '${j['room'] ?? ''}',
       startsAt: starts,
+      mode: '${j['mode'] ?? 'studio'}',
     );
   }
 }
