@@ -9,6 +9,7 @@ import Workouts from './pages/Workouts'
 import Nutrition from './pages/Nutrition'
 import Progress from './pages/Progress'
 import Insights from './pages/Insights'
+import Library from './pages/Library'
 import Classes from './pages/Classes'
 import Membership from './pages/Membership'
 import Community from './pages/Community'
@@ -51,6 +52,7 @@ export default function App() {
                   <Route path="/coach" element={<Coach />} />
                   <Route path="/form-check" element={<FormCheck />} />
                   <Route path="/trainer" element={<Trainer />} />
+                  <Route path="/library" element={<Library />} />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/settings/ai" element={<AIProviders />} />

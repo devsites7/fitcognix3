@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  BrainCircuit, CalendarDays, ClipboardList, Cpu, CreditCard, Dumbbell, Gauge, LayoutDashboard, Menu, MessageSquareText, Moon, ScanLine, Settings, Sun, TrendingUp, Trophy, UtensilsCrossed,
+  BookOpenCheck, BrainCircuit, CalendarDays, ClipboardList, Cpu, CreditCard, Dumbbell, Gauge, LayoutDashboard, Menu, MessageSquareText, Moon, ScanLine, Settings, Sun, TrendingUp, Trophy, UtensilsCrossed,
 } from 'lucide-react'
 import { useStore, update } from '../lib/store'
 import { useT, LANG_LABEL, type TKey } from '../lib/i18n'
@@ -24,6 +24,7 @@ const MEMBER: NavItem[] = [
 ]
 const STUDIO: NavItem[] = [
   { to: '/trainer', key: 'nav.trainer', icon: ClipboardList, roles: ['trainer', 'admin'] },
+  { to: '/library', key: 'nav.library', icon: BookOpenCheck, roles: ['trainer', 'admin'] },
   { to: '/admin', key: 'nav.admin', icon: LayoutDashboard, roles: ['admin'] },
 ]
 const SYSTEM: NavItem[] = [
@@ -33,7 +34,7 @@ const SYSTEM: NavItem[] = [
 
 const TABS: Record<Role, string[]> = {
   member: ['/', '/train', '/nutrition', '/coach'],
-  trainer: ['/trainer', '/classes', '/coach', '/progress'],
+  trainer: ['/trainer', '/library', '/classes', '/progress'],
   admin: ['/admin', '/trainer', '/classes', '/settings/ai'],
 }
 

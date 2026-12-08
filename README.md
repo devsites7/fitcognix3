@@ -24,6 +24,8 @@ The demo runs entirely in your browser with a seeded member (Rahul, ten weeks in
 
 **For trainers** — assigned members, assign programmes and targets, approve or send back AI-written plans, see safety-flagged questions, log sessions.
 
+**Plan library** — trainer-approved workout and diet plans (South Indian veg fat loss, North Indian non-veg recomposition, vegetarian weight gain, vegan, home full-body, upper/lower, PPL, strength for women, HIIT, yoga) filtered by goal, level and diet. Assign one and the member gets an already-approved plan; approve an AI draft and save it to the library in one click. Diet plans under 1,200 kcal and anything naming medicines are refused.
+
 **For the owner** — members, renewals, dues, revenue vs expenses, check-ins and peak hours, class occupancy, trainer performance, retention, inactive members, CSV / Excel export, branch filter.
 
 | | |
@@ -32,6 +34,8 @@ The demo runs entirely in your browser with a seeded member (Rahul, ten weeks in
 | ![Admin](assets/screenshots/admin.png) | ![Coach in Kannada](assets/screenshots/coach-kannada.png) |
 
 ![Insights](assets/screenshots/insights.png)
+
+![Plan library](assets/screenshots/library.png)
 
 ![Mobile](assets/screenshots/mobile.png)
 
@@ -111,7 +115,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 1. **Phase 1 — Prototype (now).** Member, trainer and admin web app on demo data; AI gateway with failover; safety layer.
 2. **Phase 2 — Live studio (in progress).** API connected end to end: OTP login, Razorpay live payments and webhooks, QR check-in at the front desk, WhatsApp renewal reminders. Flutter app for Android and iOS — member flows, trainer desk and offline demo done; CI builds the APK.
-3. **Phase 3 — Coaching depth (in progress).** Done: food photo logging with switchable free vision models, progressive-overload targets (web, mobile, API), progress intelligence — readiness and recovery, consistency, training load, auto difficulty adjustment, muscle balance, goal-aware body trend, AI progress reports with trainer review (`/api/insights`). Next: trainer-approved plan library, wearable sync (Health Connect, Apple Health).
+3. **Phase 3 — Coaching depth (in progress).** Done: food photo logging with switchable free vision models, progressive-overload targets (web, mobile, API), progress intelligence — readiness and recovery, consistency, training load, auto difficulty adjustment, muscle balance, goal-aware body trend, AI progress reports with trainer review (`/api/insights`), trainer-approved plan library (`/api/library`). Next: wearable sync (Health Connect, Apple Health).
 4. **Phase 4 — Computer vision.** On-device form check for more lifts, rep tempo and range-of-motion scoring, coach review of recorded sets.
 5. **Phase 5 — Multi-branch scale.** Franchise onboarding, branch-level P&L, staff payroll and attendance, member transfers between branches, analytics warehouse.
 

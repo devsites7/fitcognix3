@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Rich } from '../components/Rich'
-import { Check, ClipboardList, MessageSquareWarning, NotebookPen, Pencil, ShieldAlert, Users } from 'lucide-react'
+import { BookPlus, Check, ClipboardList, MessageSquareWarning, NotebookPen, Pencil, ShieldAlert, Users } from 'lucide-react'
 import { useStore, update } from '../lib/store'
 import { Modal, PageHead, toast } from '../components/ui'
 import { PLAN_BY_ID, TRAINERS, TRAINER_BY_ID } from '../data/seed'
@@ -57,6 +57,17 @@ export default function Trainer() {
               <div style={{ margin: '8px 0', maxHeight: 180, overflow: 'auto', color: 'var(--text-2)', fontSize: 13 }}><Rich text={p.content} /></div>
               <div className="row">
                 <button className="btn primary sm" onClick={() => { update((s) => { const x = s.aiPlans.find((y) => y.id === p.id)!; x.review = 'approved'; x.reviewer = trainer.name; x.note = x.note || 'Approved as written.' }); toast('Plan approved') }}><Check /> Approve</button>
+                <button className="btn sm" onClick={() => {
+                  update((s) => {
+                    const x = s.aiPlans.find((y) => y.id === p.id)!
+                    x.review = 'approved'; x.reviewer = trainer.name; x.note = x.note || 'Approved and added to the plan library.'
+                    ;(s.library ??= []).push({
+                      id: uid('lib'), kind: p.kind, title: p.title, summary: `Approved by ${trainer.name} from an AI draft.`, goals: [roster.find((m) => m.id === p.memberId)?.goal ?? 'general'],
+                      level: 'beginner', content: p.content, tags: ['ai draft', 'approved'], authorId: trainer.id, source: 'ai-approved', createdAt: today(), uses: 1, active: true,
+                    })
+                  })
+                  toast('Approved and saved to the plan library')
+                }}><BookPlus /> Approve + save to library</button>
                 <button className="btn sm" onClick={() => setReview({ id: p.id, note: '' })}><Pencil /> Request changes</button>
               </div>
             </div>

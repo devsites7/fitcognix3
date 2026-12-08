@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { createSeed } from '../data/seed'
+import { LIBRARY } from '../data/library'
 import type { Photo, State } from './types'
 
 const KEY = 'fitcognix:state'
@@ -10,7 +11,11 @@ function load(): State {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const s = JSON.parse(raw) as State
-      if (s.version === 4) return s
+      if (s.version === 4) {
+        // Phase 3 additions arrive in older saves without a reset.
+        if (!s.library) s.library = structuredClone(LIBRARY)
+        return s
+      }
     }
   } catch {
     /* corrupted state falls through to a fresh seed */

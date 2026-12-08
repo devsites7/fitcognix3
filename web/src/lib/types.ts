@@ -107,6 +107,8 @@ export interface AIPlan {
   createdAt: string
   provider: string
   review: 'pending' | 'approved' | 'changes'
+  /** Set when the plan was assigned from the plan library */
+  templateId?: string
   reviewer?: string
   note?: string
 }
@@ -142,4 +144,6 @@ export interface State {
   readiness?: ReadinessCheckin[]
   /** AI-written progress reports (Phase 3). */
   reports?: ProgressReport[]
+  /** Trainer-approved plan library (Phase 3). Seeded from data/library.ts when missing. */
+  library?: import('../data/library').PlanTemplate[]
 }
