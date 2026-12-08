@@ -393,3 +393,10 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-r
   .day-nav { flex-wrap: wrap; }
   .day-nav .h3 { min-width: 96px !important; }
 }
+
+/* Phase 4 · live video classes */
+.live-stage { position: relative; aspect-ratio: 16 / 9; background: #0b0b0a; border-radius: var(--r-lg, 18px); overflow: hidden; border: 1px solid var(--line); }
+.live-stage iframe { position: absolute; inset: 0; border: 0; }
+.live-cover { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; color: #f2f1ec; text-align: center; padding: 24px; }
+.live-cover svg { color: var(--volt, #D4FF3A); }
+.tag.live { background: #ff3b3b22; color: #ff6b6b; border-color: #ff3b3b55; }

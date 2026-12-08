@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { createSeed } from '../data/seed'
+import { createSeed, withLiveModes } from '../data/seed'
 import { LIBRARY } from '../data/library'
 import type { Photo, State } from './types'
 
@@ -14,6 +14,8 @@ function load(): State {
       if (s.version === 4) {
         // Phase 3 additions arrive in older saves without a reset.
         if (!s.library) s.library = structuredClone(LIBRARY)
+        // Phase 4: live video classes
+        if (!s.classes.some((c) => c.mode)) s.classes = withLiveModes(s.classes)
         return s
       }
     }

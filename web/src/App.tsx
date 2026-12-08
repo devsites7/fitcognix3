@@ -15,6 +15,7 @@ import Membership from './pages/Membership'
 import Community from './pages/Community'
 import Coach from './pages/Coach'
 import FormCheck from './pages/FormCheck'
+import LiveClass from './pages/LiveClass'
 import Trainer from './pages/Trainer'
 import Admin from './pages/Admin'
 import Settings from './pages/Settings'
@@ -51,6 +52,7 @@ export default function App() {
                   <Route path="/community" element={<Community />} />
                   <Route path="/coach" element={<Coach />} />
                   <Route path="/form-check" element={<FormCheck />} />
+                  <Route path="/live/:id" element={<LiveClass />} />
                   <Route path="/trainer" element={<Trainer />} />
                   <Route path="/library" element={<Library />} />
                   <Route path="/admin" element={<Admin />} />

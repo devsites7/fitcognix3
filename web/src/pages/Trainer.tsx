@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Rich } from '../components/Rich'
-import { BookPlus, Camera, Check, ClipboardList, MessageSquareWarning, NotebookPen, Pencil, ShieldAlert, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { BookPlus, Camera, Check, Radio, Video, ClipboardList, MessageSquareWarning, NotebookPen, Pencil, ShieldAlert, Users } from 'lucide-react'
 import { useStore, update } from '../lib/store'
 import { Modal, PageHead, toast } from '../components/ui'
 import { PLAN_BY_ID, TRAINERS, TRAINER_BY_ID } from '../data/seed'
@@ -20,6 +21,7 @@ export default function Trainer() {
   const chat = useStore((s) => s.chat)
   const profile = useStore((s) => s.profile)
   const formStored = useStore((s) => s.formSessions)
+  const classes = useStore((s) => s.classes)
   const formLog = useMemo(() => [...(formStored ?? [])].reverse().slice(0, 6), [formStored])
   const [sel, setSel] = useState<RosterMember | null>(null)
   const [review, setReview] = useState<{ id: string; note: string } | null>(null)
@@ -140,6 +142,17 @@ export default function Trainer() {
               <div className="grow"><div><b>{nameOf(s.memberId)}</b> <span className="tag">{s.kind}</span></div><div className="muted small" style={{ marginTop: 3 }}>{s.notes}</div></div>
             </div>
           )) : <div className="empty">No sessions logged yet.</div>}
+        </div>
+        <div className="card span-12">
+          <div className="card-title mb"><Radio /> My live classes this week</div>
+          {classes.filter((c) => c.trainerId === trainerId && c.mode && c.mode !== 'studio').length ? classes.filter((c) => c.trainerId === trainerId && c.mode && c.mode !== 'studio').sort((a, b) => a.weekday - b.weekday || a.time.localeCompare(b.time)).map((c) => (
+            <div key={c.id} className="list-item">
+              <div style={{ width: 90 }} className="small faint">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][c.weekday]} · {c.time}</div>
+              <div className="grow"><b>{c.title}</b> <span className="tag live">{c.mode === 'online' ? 'Online' : 'Hybrid'}</span></div>
+              <div className="small muted" style={{ width: 110 }}>{c.booked.length}/{c.capacity} booked</div>
+              <Link className="btn sm primary" to={`/live/${c.id}?host=1`}><Video /> Host</Link>
+            </div>
+          )) : <div className="empty">No online or hybrid classes for this trainer this week.</div>}
         </div>
         <div className="card span-12">
           <div className="card-title mb"><Camera /> Camera form checks</div>

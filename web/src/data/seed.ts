@@ -178,6 +178,10 @@ function makePayments(now: Date): Payment[] {
   ]
 }
 
+const LIVE_MODES: Record<string, 'online' | 'hybrid'> = { c7: 'hybrid', c15: 'online', c16: 'online', c18: 'hybrid', c23: 'hybrid' }
+/** Online/hybrid classes in the demo timetable (also used to backfill older saves). */
+export const withLiveModes = (cs: ClassSession[]) => cs.map((c) => (LIVE_MODES[c.id] && !c.mode ? { ...c, mode: LIVE_MODES[c.id] } : c))
+
 export function createSeed(): State {
   const now = new Date()
   return {
@@ -200,7 +204,7 @@ export function createSeed(): State {
     reports: [],
     library: structuredClone(LIBRARY),
     body: makeBody(now),
-    classes: makeClasses().map((c) => (c.id === 'c7' || c.id === 'c13' ? { ...c, booked: [...c.booked, 'me'] } : c)),
+    classes: withLiveModes(makeClasses()).map((c) => (c.id === 'c7' || c.id === 'c13' ? { ...c, booked: [...c.booked, 'me'] } : c)),
     membership: { planId: 'm3', start: iso(addDays(now, -74)), end: iso(addDays(now, 16)), status: 'active', ptLeft: 5 },
     payments: makePayments(now),
     roster: makeRoster(now),

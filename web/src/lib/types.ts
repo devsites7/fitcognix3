@@ -68,6 +68,8 @@ export interface ClassSession {
   booked: string[]
   waitlist: string[]
   room: string
+  /** studio | online | hybrid — online/hybrid classes have a live video room (Phase 4) */
+  mode?: import('./live').ClassMode
 }
 
 export interface Trainer { id: string; name: string; speciality: string; branchId: string; rating: number; years: number }
