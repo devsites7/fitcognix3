@@ -75,6 +75,10 @@ class FitCognixApi {
   Future<List<Json>> wearables({int days = 30}) => _call(() => dio.get('wearables', queryParameters: {'days': days}), _list);
   Future<Json> eraseWearables() => _call(() => dio.delete('wearables'));
 
+  // ---- form check (Phase 4) ----------------------------------------------
+  Future<Json> saveFormSession(Json summary) => _call(() => dio.post('form-sessions', data: summary));
+  Future<List<Json>> formSessions({String? memberId}) => _call(() => dio.get('form-sessions', queryParameters: {'memberId': ?memberId}), _list);
+
   // ---- auth --------------------------------------------------------------
   /// Returns the dev code when the server runs with OTP_DEV_ECHO=true.
   Future<String?> requestOtp(String phone) =>

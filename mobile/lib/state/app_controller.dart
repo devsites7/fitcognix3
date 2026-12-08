@@ -269,6 +269,13 @@ class AppController extends Notifier<AppState?> {
     return list.length;
   }
 
+  /// Saves a camera form-check summary (counts and the main fault only) to the API when signed in.
+  Future<bool> saveFormSession(Map<String, dynamic> summary) async {
+    if (!isLive) return false;
+    await _api.saveFormSession(summary);
+    return true;
+  }
+
   /// Withdraws health-data consent; the API deletes synced device data with it.
   Future<void> withdrawHealthConsent() async {
     if (isLive) await _api.consent('HEALTH_DATA', false);
