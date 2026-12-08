@@ -26,6 +26,7 @@ import { ReportsModule } from './reports/reports.module'
 import { InsightsModule } from './insights/insights.module'
 import { LibraryModule } from './library/library.module'
 import { WearablesModule } from './wearables/wearables.module'
+import { FormCheckModule } from './formcheck/formcheck.module'
 import { razorpayConfigured } from './payments/razorpay'
 
 @ApiTags('health')
@@ -76,6 +77,7 @@ class HealthController {
     InsightsModule,
     LibraryModule,
     WearablesModule,
+    FormCheckModule,
   ],
   controllers: [HealthController],
   providers: [

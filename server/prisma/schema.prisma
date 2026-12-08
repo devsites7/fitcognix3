@@ -201,6 +201,7 @@ model MemberProfile {
   badges      MemberBadge[]
   checkins    ReadinessCheckin[]
   wearables   WearableDaily[]
+  formSessions FormSession[]
 
   @@index([branchId])
   @@index([trainerId])
@@ -794,5 +795,23 @@ model WearableDaily {
   syncedAt     DateTime      @default(now()) @updatedAt
 
   @@unique([memberId, date, source])
+  @@index([memberId, date])
+}
+
+/// Phase 4: camera form-check summaries (video never leaves the device; only counts and the main fault).
+model FormSession {
+  id        String        @id @default(cuid())
+  memberId  String
+  member    MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  date      DateTime      @db.Date
+  /// squat | pushup | lunge | rdl | press | curl | lateral | bridge | plank
+  exercise  String
+  reps      Int           @default(0)
+  goodReps  Int           @default(0)
+  avgTempoS Float?
+  holdS     Int           @default(0)
+  topFault  String?
+  createdAt DateTime      @default(now())
+
   @@index([memberId, date])
 }

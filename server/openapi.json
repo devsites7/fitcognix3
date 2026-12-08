@@ -4177,6 +4177,61 @@
           "wearables"
         ]
       }
+    },
+    "/api/form-sessions": {
+      "post": {
+        "operationId": "FormCheck_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "form-check"
+        ]
+      },
+      "get": {
+        "operationId": "FormCheck_list",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "form-check"
+        ]
+      }
     }
   },
   "info": {
@@ -5860,6 +5915,72 @@
         "required": [
           "source",
           "days"
+        ]
+      },
+      "FormSessionDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "exercise": {
+            "type": "string",
+            "enum": [
+              "squat",
+              "pushup",
+              "lunge",
+              "rdl",
+              "press",
+              "curl",
+              "lateral",
+              "bridge",
+              "plank"
+            ]
+          },
+          "reps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "goodReps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "avgTempoS": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "holdS": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "topFault": {
+            "type": "string",
+            "enum": [
+              "depth",
+              "tempo",
+              "chest",
+              "hips",
+              "torso",
+              "knees",
+              "arch",
+              "lockout",
+              "swing",
+              "high",
+              "pause",
+              "sag",
+              "pike"
+            ],
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "exercise",
+          "reps",
+          "goodReps"
         ]
       }
     }
